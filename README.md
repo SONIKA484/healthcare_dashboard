@@ -1,70 +1,358 @@
-# Getting Started with Create React App
+# Healthcare Doctor Dashboard - Redux Saga
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Project Overview
 
-## Available Scripts
+A Healthcare Doctor Dashboard developed using React, Redux, and Redux-Saga.
 
-In the project directory, you can run:
+This project demonstrates patient data management with optimized API handling, offline form submission support, and API request cancellation for better user experience.
 
-### `npm start`
+---
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+# Technologies Used
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- React.js
+- Redux
+- Redux-Saga
+- JavaScript
+- Fetch API / Mock API
+- CSS
 
-### `npm test`
+---
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+# Features Implemented
 
-### `npm run build`
+## 1. Pagination Performance Optimization
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Description
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+The dashboard fetches 10 patient records from the API and stores all records in the Redux Store.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+The UI displays only 5 patients at a time.
 
-### `npm run eject`
+When the doctor changes the page, the application displays the next 5 patients without making another API request.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Flow
+PatientList Component
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+    ↓
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+dispatch(FETCH_PATIENTS)
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+    ↓
 
-## Learn More
+Redux Saga
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+    ↓
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+API Call (Fetch 10 Patients)
 
-### Code Splitting
+    ↓
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+put(SET_PATIENTS)
 
-### Analyzing the Bundle Size
+    ↓
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+Reducer Updates Redux Store
 
-### Making a Progressive Web App
+    ↓
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+UI Displays Patient Records
 
-### Advanced Configuration
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+### Pagination Behavior
 
-### Deployment
+- Page 1 → Displays first 5 patients
+- Page 2 → Displays next 5 patients
+- No additional API call during pagination
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+---
 
-### `npm run build` fails to minify
+# 2. Offline Form Submission Queue
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## Description
+
+Patient Registration Form supports offline submission.
+
+### Form Fields
+
+- Patient Name
+- Age
+- Disease
+- Doctor Assigned
+
+
+## Online Submission Flow
+PatientList Component
+
+    ↓
+
+dispatch(FETCH_PATIENTS)
+
+    ↓
+
+Redux Saga
+
+    ↓
+
+API Call (Fetch 10 Patients)
+
+    ↓
+
+put(SET_PATIENTS)
+
+    ↓
+
+Reducer Updates Redux Store
+
+    ↓
+
+UI Displays Patient Records
+
+
+### Pagination Behavior
+
+- Page 1 → Displays first 5 patients
+- Page 2 → Displays next 5 patients
+- No additional API call during pagination
+
+---
+
+# 2. Offline Form Submission Queue
+
+## Description
+
+Patient Registration Form supports offline submission.
+
+### Form Fields
+
+- Patient Name
+- Age
+- Disease
+- Doctor Assigned
+
+
+## Online Submission Flow
+
+
+Submit Patient Form
+
+    ↓
+
+Dispatch SUBMIT_PATIENT_FORM
+
+    ↓
+
+Redux Saga API Call
+
+    ↓
+
+Patient Data Saved
+
+
+---
+
+## Offline Submission Flow
+
+
+Submit Patient Form
+
+    ↓
+
+Internet Not Available
+
+    ↓
+
+Store Data in Redux Queue
+
+    ↓
+
+Wait Until Network Returns
+
+    ↓
+
+Saga Automatically Sends Data to API
+
+
+Example Redux Queue:
+
+
+offlineQueue = [
+
+{
+name: "John",
+age: 45,
+disease: "Diabetes"
+}
+
+]
+
+
+---
+
+# 3. API Request Cancellation
+
+## Description
+
+When a doctor quickly switches between patient records, unnecessary API requests are cancelled.
+
+Redux-Saga feature used:
+
+- takeLatest()
+
+### Flow
+
+
+Doctor Opens Patient A
+
+    ↓
+
+API Request Starts
+
+Doctor Opens Patient B
+
+    ↓
+
+Previous Request Cancelled
+
+    ↓
+
+Only Patient B Data Loads
+
+
+This improves application performance and user experience.
+
+---
+
+# Bonus Features Added
+
+## Loading Indicator
+
+Displays loading message during API requests.
+
+---
+
+## Error Handling
+
+Handles API failures and displays error messages.
+
+---
+
+## Retry Mechanism
+
+Allows users to retry failed API requests.
+
+---
+
+## Pagination Controls
+
+Allows navigation between patient pages.
+
+---
+
+## Network Status Indicator
+
+Displays current internet availability.
+
+Example:
+
+
+🟢 Internet Connected
+
+or
+
+🔴 Offline Mode
+
+
+---
+
+# Redux Architecture
+
+
+Component
+
+  ↓
+
+Dispatch Action
+
+  ↓
+
+Redux-Saga Middleware
+
+  ↓
+
+Watcher Saga
+
+  ↓
+
+Worker Saga
+
+  ↓
+
+API Call / Queue Logic
+
+  ↓
+
+Reducer
+
+  ↓
+
+Redux Store Updated
+
+  ↓
+
+UI Re-render
+
+
+---
+
+# Project Structure
+
+
+src
+
+├── redux
+
+│ ├── actions.js
+
+│ ├── reducer.js
+
+│ ├── saga.js
+
+│ └── store.js
+
+├── components
+
+│ ├── PatientList.js
+
+│ ├── PatientForm.js
+
+│ └── PatientDetails.js
+
+├── App.js
+
+├── App.css
+
+└── index.js
+
+
+---
+
+# How To Run Project
+
+Install dependencies:
+
+
+npm install
+
+
+Run application:
+
+
+npm start
+
+
+---
+
+# Conclusion
+
+This project demonstrates how Redux-Saga handles asynchronous operations, API requests, offline reliability, and performance optimization in a Healthcare Dashboard application.
